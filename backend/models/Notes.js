@@ -16,7 +16,6 @@ const NotesSchema = new Schema({
   description: {
     type: String,
     required: true,
-    unique: true,
   },
   tag: {
     type: String,
@@ -28,4 +27,5 @@ const NotesSchema = new Schema({
   },
 });
 
+// This creates a Model named "notes" using that schema, and exports it.
 module.exports = mongoose.model("notes", NotesSchema);

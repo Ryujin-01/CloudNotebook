@@ -21,4 +21,5 @@ const UserSchema = new Schema({
   },
 });
 
+// This creates a Model named "notes" using that schema, and exports it.
 module.exports = mongoose.model("user", UserSchema);

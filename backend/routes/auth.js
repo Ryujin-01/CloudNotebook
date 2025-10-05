@@ -2,10 +2,10 @@
 const express = require("express");
 const User = require("../models/User");
 const { body, validationResult } = require("express-validator");
-const bcrypt = require("bcryptjs");
-const router = express.Router();
-const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs"); // Used for hashing of passwords
+const jwt = require("jsonwebtoken"); // Used for authentication tokens
 const fetchUser = require("../middleware/fetchuser");
+const router = express.Router(); // Required of routing.
 
 const JWT_SECRET = "ThisisthesignatureforJWTToken";
 
@@ -23,7 +23,6 @@ router.post(
   ],
   async (req, res) => {
     const errors = validationResult(req); // Taking errors.
-
     // If errors are present, displaying errors.
     if (!errors.isEmpty()) {
       return res.status(400).json({ errors: errors.array() });
@@ -36,14 +35,16 @@ router.post(
       //   console.log(user);
       if (user) {
         return res
-          .status(400)
+          .status(409)
           .json({ error: "User with this email already exists !" });
       }
 
       // If user doen't exist, create new user.
       // Hashing and securing the password.
-      const salt = await bcrypt.genSalt(10);
-      const securedPass = await bcrypt.hash(req.body.password, salt);
+      const salt = await bcrypt.genSalt(10); // Generates salt for the password
+      const securedPass = await bcrypt.hash(req.body.password, salt); // Hashes the password with salt.
+
+      // Creates new User in the database.
       user = await User.create({
         name: req.body.name,
         email: req.body.email,
@@ -57,8 +58,7 @@ router.post(
       };
 
       // Give an authentication token to the user using user id.
-      const authToken = jwt.sign(data, JWT_SECRET); // Signing the payload with JWT_SECRET
-
+      const authToken = jwt.sign(data, JWT_SECRET); // Signing the payload with JWT_SECRET. It is giving auth token for the user
       console.log("New account created !");
       console.log(authToken);
       res.json({ authToken });
@@ -93,12 +93,16 @@ router.post(
     try {
       const user = await User.findOne({ email: email.toLowerCase() });
       if (!user) {
-        return res.status(400).json("Please login with correct credentials");
+        return res
+          .status(400)
+          .json({ error: "Please login with correct credentials" });
       }
 
       const comparePass = await bcrypt.compare(password, user.password); // Compares the current password hash with the database password hash and returns true or false.
       if (!comparePass) {
-        return res.status(400).json("Please login with correct credentials");
+        return res
+          .status(400)
+          .json({ error: "Please login with correct credentials" });
       }
 
       // If everything matches
@@ -124,7 +128,7 @@ router.post(
 // ROUTE 3: Getting User details using: POST: "/api/auth/getuser"
 router.post("/getuser", fetchUser, async (req, res) => {
   try {
-    userId = req.user.id;
+    const userId = req.user.id;
 
     // findById(userId) → searches the database for a document with the _id field equal to userId.
     // .select() allows you to include or exclude specific fields from the document. "-password" → the minus sign means exclude the password field from the result.

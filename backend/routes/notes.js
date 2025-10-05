@@ -17,40 +17,30 @@ router.get("/fetchallnotes", fetchUser, async (req, res) => {
 });
 
 // ROUTE 2: Adding a new note using POST: "/api/notes/addnote". Login required
-router.post(
-  "/addnote",
-  fetchUser,
-  [
-    body("title", "Enter a valid title").isLength({ min: 3 }),
-    body("description", "Description must be atleast 5 characters").isLength({
-      min: 5,
-    }),
-  ],
-  async (req, res) => {
-    const errors = validationResult(req); // Taking errors.
+router.post("/addnote", fetchUser, async (req, res) => {
+  const errors = validationResult(req); // Taking errors.
 
-    // If errors are present, displaying errors.
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
-
-    const { title, description, tag } = req.body;
-    try {
-      const note = new Notes({
-        // Creating a new note. new Notes({...}) creates a new document object in memory (not yet saved to the database).
-        title,
-        description,
-        tag,
-        user: req.user.id,
-      });
-      const savedNote = await note.save(); // Saving the new note. .save() tells Mongoose: “Take this document and insert it into MongoDB.”
-      res.json({ savedNote });
-    } catch (error) {
-      console.error(error, "Bad Response");
-      res.send(error);
-    }
+  // If errors are present, displaying errors.
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
   }
-);
+
+  const { title, description, tag } = req.body;
+  try {
+    const note = new Notes({
+      // Creating a new note. new Notes({...}) creates a new document object in memory (not yet saved to the database).
+      title,
+      description,
+      tag,
+      user: req.user.id,
+    });
+    const savedNote = await note.save(); // Saving the new note. .save() tells Mongoose: “Take this document and insert it into MongoDB.”
+    res.json({ savedNote });
+  } catch (error) {
+    console.error(error, "Bad Response");
+    res.send(error);
+  }
+});
 
 // ROUTE 3: Updating a new note using PUT: "/api/notes/updatenote". Login required
 router.put("/updatenote/:id", fetchUser, async (req, res) => {
@@ -65,7 +55,6 @@ router.put("/updatenote/:id", fetchUser, async (req, res) => {
       newNote.description = description;
     }
     if (tag) {
-      9;
       newNote.tag = tag;
     }
 
@@ -78,6 +67,8 @@ router.put("/updatenote/:id", fetchUser, async (req, res) => {
       return res.status(401).send("Not Allowed");
     }
 
+    // req.params.id comes from the URL, for '/updatenote/:id' params will be whatever comes after /updatenote/ in the URL.
+    // Finds user by ID and updates, this ID comes from the URL.
     note = await Notes.findByIdAndUpdate(
       req.params.id,
       { $set: newNote },

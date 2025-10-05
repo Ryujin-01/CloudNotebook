@@ -7,7 +7,7 @@ const fetchUser = (req, res, next) => {
   const token = req.header("auth-token"); // req.header("auth-token") → looks into the HTTP request headers for a key named "auth-token".
 
   if (!token) {
-    // If token mismatches
+    // If token mismatches, return response
     return res
       .status(401)
       .send({ error: "Please authenticate using a valid token" });
@@ -18,6 +18,7 @@ const fetchUser = (req, res, next) => {
     req.user = data.user; // If the verification is true, return the payload i.e. the user data that we signed, the user.id
     next(); // Calls the next function
   } catch (error) {
+    // Returns the response.
     return res
       .status(401)
       .send({ error: "Please authenticate using a valid token" });
